@@ -164,7 +164,8 @@ impl FileStorage {
         let piece_end = diff;
         let affected_files = self.get_affected_files(piece_start, piece_end)?;
 
-        // If a file occupies a whole piece we simply write the entire piece to the file, otherwise we write the overlapping part
+
+        // The number of bytes weve consumed so far from the piece
         let mut offset = 0;
         for (file_mapping, overlap_start, overlap_end) in affected_files {
             // postion to start writing
