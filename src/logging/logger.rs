@@ -147,6 +147,7 @@ impl Logger {
     pub fn trace(&mut self, event: LoggingEvent, message: String) {
         self.log(event, LogLevel::TRACE, message);
     }
+    
     pub fn warn(&mut self, event: LoggingEvent, message: String) {
         self.log(event, LogLevel::WARN, message);
     }

@@ -71,8 +71,8 @@ impl DownloadStats {
 impl BlockManager {
     pub fn from(torrent: Torrent, storage: FileStorage) -> Result<Self, Error> {
         let mut pieces = Vec::new();
-        let piece_length = torrent.piece_length;
-        let total_length = torrent.length;
+        let piece_length: usize = torrent.piece_length;
+        let total_length: usize = torrent.length;
 
         for (index, &hash) in torrent.pieces.iter().enumerate() {
             let length = if index == torrent.pieces.len() - 1 {

@@ -1,6 +1,6 @@
 use crate::protocol::{bencode::BencodeValue, peer::Peer};
 use anyhow::{Result, anyhow};
-use color_eyre::{eyre::Ok, owo_colors::OwoColorize};
+use color_eyre::{owo_colors::OwoColorize};
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -181,6 +181,14 @@ impl Tracker {
         if let Some(reason) = failure_reason {
             return Err(anyhow!("Tracker failure: {}", reason));
         }
+
+        // Ok(TrackerResponse {
+        //     interval: interval.unwrap_or(0),
+        //     peers: vec![], // left as placeholder (don’t add parsing logic)
+        //     complete,
+        //     incomplete,
+        //     tracker_id,
+        // })
 
         Ok(TrackerResponse {
             interval: interval.unwrap_or(0),

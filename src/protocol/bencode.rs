@@ -7,11 +7,11 @@ use bytes::{Buf, Bytes};
 pub enum BencodeValue {
     List(Vec<BencodeValue>),
     /// Dictionary
-    Dictionary(Vec<BencodeValue>),
+    Dictionary(Vec<(Bytes, BencodeValue)>),
     Bytes(Bytes),
     Integer(i64),
 }
-
+ 
 impl BencodeValue {
     pub fn decode(bytes: &[u8]) -> Result<BencodeValue, Error> {
         let mut reader: Bytes = Bytes::from(bytes.to_vec());
