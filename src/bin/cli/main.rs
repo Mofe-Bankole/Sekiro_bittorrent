@@ -1,5 +1,5 @@
 use clap::Parser;
-use color_eyre::Result;
+use anyhow::Result;
 use mini_p2p_file_transfer_system::{
     net::{block_manager::BlockManager, piece_manager::Block},
     protocol::torrent::Torrent,
@@ -89,7 +89,7 @@ impl App {
         if !self.path.is_file() {
             self.error_message = Some(format!(
                 "
-                {} Torrent is not a file",
+                {} No .torrent file discovered at Path",
                 self.path.display()
             ));
             self.torrent = None;

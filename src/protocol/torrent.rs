@@ -21,16 +21,27 @@ pub trait TorrentParser {
 
 #[derive(Debug, Clone)]
 /// Data representation of a Torrent
-pub struct Torrent {
-    pub announce: String,
-    pub info_hash: [u8; 20],
-    /// Lenght of a single piece in the torrent ( 256 - 1024kb  , might be 2,3mb depending on creator)
-    pub piece_length: usize,
-    /// Pieces of the torrent
+// pub struct Torrent {
+//     pub announce: String,
+//     pub info_hash: [u8; 20],
+//     /// Lenght of a single piece in the torrent ( 256 - 1024kb  , might be 2,3mb depending on creator)
+//     pub piece_length: usize,
+//     /// Pieces of the torrent
+//     pub pieces: Vec<[u8; 20]>,
+//     pub name: String,
+//     pub length: usize,
+//     pub files: Option<Vec<TorrentFile>>,
+// }
+
+pub struct Torrent{
+    pub announce  : String,
+    pub info_hash : [u8; 20],
+    // This is unironically the length of the avg piece in a torrent file (only one piece would either be less than this and it usually the final piece)
+    pub piece_length : usize,
     pub pieces: Vec<[u8; 20]>,
-    pub name: String,
-    pub length: usize,
-    pub files: Option<Vec<TorrentFile>>,
+    pub name :String,
+    pub length : usize,
+    pub files : Option<Vec<TorrentFile>>
 }
 
 #[derive(Debug, Clone)]
