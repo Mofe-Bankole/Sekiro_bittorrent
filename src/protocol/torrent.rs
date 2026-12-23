@@ -1,5 +1,3 @@
-use std::usize;
-
 use crate::protocol::bencode::{self as Bencoder, BencodeValue};
 use anyhow::{Result, anyhow};
 use bytes::Bytes;
@@ -20,23 +18,10 @@ pub trait TorrentParser {
 }
 
 #[derive(Debug, Clone)]
-/// Data representation of a Torrent
-// pub struct Torrent {
-//     pub announce: String,
-//     pub info_hash: [u8; 20],
-//     /// Lenght of a single piece in the torrent ( 256 - 1024kb  , might be 2,3mb depending on creator)
-//     pub piece_length: usize,
-//     /// Pieces of the torrent
-//     pub pieces: Vec<[u8; 20]>,
-//     pub name: String,
-//     pub length: usize,
-//     pub files: Option<Vec<TorrentFile>>,
-// }
-
 pub struct Torrent{
     pub announce  : String,
     pub info_hash : [u8; 20],
-    // This is unironically the length of the avg piece in a torrent file (only one piece would either be less than this and it usually the final piece)
+    // This is unironically the length of the a single piece in a torrent file (only one piece would either be less than this and it usually the final piece)
     pub piece_length : usize,
     pub pieces: Vec<[u8; 20]>,
     pub name :String,
@@ -82,20 +67,36 @@ impl TorrentParser for Torrent {
         };
 
         let mut i = 0;
-        while i + 1 < dict.len() {
-            if let BencodeValue::Bytes(key_bytes) = &dict[i] {
-                if key_bytes.as_ref() == b"announce" {
-                    if let BencodeValue::Bytes(val_bytes) = &dict[i + 1] {
-                        let announce = String::from_utf8(val_bytes.to_vec())
-                            .map_err(|_| anyhow!("Invalid UTF-8 in announce string"))?;
-                        return Ok(announce);
-                    } else {
-                        return Err(anyhow!("'announce' is not a byte string"));
+        while i + 1 < dict.len(){
+            for (key, value) in &dict{
+                if key.as_ref() == b"announce" {
+                    if let BencodeValue::Bytes(value ) = value{
+                        let announce = String::from_utf8(value.to_vec()).map_err(|_| anyhow!("Invalid UTF-8 in announce string"));
+                        return Ok(announce.unwrap())                        
+                    }else 
+                    {
+                        return Err(anyhow!("Invalid UTF-8 in announce string"));
                     }
                 }
             }
-            i += 2;
         }
+        // while i + 1 < dict.len() {
+        //     // if let BencodeValue::Bytes(key_bytes) = &dict[i] {
+        //     //     if key_bytes.as_ref() == b"announce" {
+        //     //         if let BencodeValue::Bytes(val_bytes) = &dict[i + 1] {
+        //     //             let announce = String::from_utf8(val_bytes.to_vec())
+        //     //                 .map_err(|_| anyhow!("Invalid UTF-8 in announce string"))?;
+        //     //             return Ok(announce);
+        //     //         } else {
+        //     //             return Err(anyhow!("'announce' is not a byte string"));
+        //     //         }
+        //     //     }
+        //     // }
+
+        //     // if let 
+            
+        //     // i += 2;
+        // }
 
         Err(anyhow!("Announce field not found in dictionary"))
     }
@@ -109,10 +110,11 @@ impl TorrentParser for Torrent {
         };
 
         let mut i = 0;
+
         while i + 1 < dict.len() {
-            if let BencodeValue::Bytes(key_bytes) = &dict[i] {
+            if let BencodeValue::Bytes(key_bytes) = &dict[i].0 {
                 if key_bytes.as_ref() == b"info" {
-                    if let BencodeValue::Dictionary(info_dict) = &dict[i + 1] {
+                    if let BencodeValue::Dictionary(info_dict) = &dict[i + 1].{
                         let mut j = 0;
                         while j + 1 < info_dict.len() {
                             if let BencodeValue::Bytes(name_key_bytes) = &info_dict[j] {
@@ -131,6 +133,8 @@ impl TorrentParser for Torrent {
                     }
                 }
             }
+
+            // if let BencodeValue::Bytes(key_bytes)  = &dict[i]
             i += 2;
         }
 
@@ -211,7 +215,7 @@ impl TorrentParser for Torrent {
 
         let mut i = 0;
         while i + 1 < dict.len() {
-            if let BencodeValue::Bytes(key_bytes) = &dict[i] {
+            if let BencodeValue::Bytes(key_bytes) = &dict[i].0 {
                 if key_bytes.as_ref() == b"info" {
                     if let BencodeValue::Dictionary(info_dict) = &dict[i + 1] {
                         let mut j = 0;
