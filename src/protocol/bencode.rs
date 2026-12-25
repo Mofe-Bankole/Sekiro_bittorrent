@@ -1,3 +1,5 @@
+// use std::f32::consts::E;
+
 use anyhow::{Error, anyhow};
 use bytes::{Buf, Bytes};
 
@@ -9,9 +11,9 @@ pub enum BencodeValue {
     /// Dictionary
     Dictionary(Vec<(Bytes, BencodeValue)>),
     Bytes(Bytes),
-    Integer(i64),
+    Integer(i64),key
 }
- 
+
 impl BencodeValue {
     pub fn decode(bytes: &[u8]) -> Result<BencodeValue, Error> {
         let mut reader: Bytes = Bytes::from(bytes.to_vec());
@@ -27,11 +29,10 @@ impl BencodeValue {
         Ok(value)
     }
 
-    /// This Fn calls all other Fns
-    ///
-    /// This Fn call the decode_from_reader function which in turn contains a match statement
-    ///
-    /// The Match Statement auto-selects what to decode
+    pub fn get(self : key) -> {
+
+    }
+    // 
     pub fn decode_from_reader(reader: &mut Bytes) -> Result<BencodeValue, anyhow::Error> {
         if !reader.has_remaining() {
             return Err(anyhow!("No Data Remaining To Decode"));
@@ -102,11 +103,14 @@ impl BencodeValue {
         let mut dictionary = Vec::new();
 
         while reader.has_remaining() && reader.chunk()[0] != b'e' {
-            let key = Self::decode_from_reader(reader)?;
+            // Make sure the key is a byte
+            let key = match Self::decode_from_reader(reader)? {
+                BencodeValue::Bytes(b) => b,
+                _ => return Err(anyhow!("Dictionary key must be a byte string"))
+            }; 
             let value = Self::decode_from_reader(reader)?;
 
-            dictionary.push(key);
-            dictionary.push(value);
+            dictionary.push((key, value));
         }
 
         if !reader.has_remaining() || reader.chunk()[0] != b'e' {
@@ -117,6 +121,7 @@ impl BencodeValue {
         Ok(BencodeValue::Dictionary(dictionary))
     }
 
+ 
     /// Decodes bytes
     pub fn decode_bytes(reader: &mut Bytes) -> Result<BencodeValue, anyhow::Error> {
         let mut length_bytes = Vec::new();
